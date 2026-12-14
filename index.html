@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>silencio profile - 위키</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Cinzel:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface-sub: #161616;
+    --fg: #f0f0f0;
+    --mute: #8e8e8e;
+    --line: #2a2a2a;
+    --line-strong: #444444;
+    --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    --en: "Cormorant Garamond", Georgia, serif;
+    --title-en: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.75;
+    font-size: 14.5px;
+    padding: 24px 16px 80px;
+  }
+
+  /* ───── 위키 문서 전체 컨테이너 ───── */
+  .wiki-container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 36px 40px 56px;
+  }
+
+  /* ───── 상단 타이틀 & 분류 ───── */
+  .doc-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .doc-title {
+    font-family: var(--title-en);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: lowercase;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .doc-meta {
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  /* 분류 바 */
+  .category-box {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: var(--mute);
+    margin-bottom: 18px;
+  }
+  .category-box strong {
+    color: var(--fg);
+    font-weight: 500;
+    margin-right: 8px;
+  }
+  .category-box span {
+    color: #cccccc;
+  }
+
+  /* ───── 나무위키 스타일 상단 풀와이드 배너 (CHZZK) ───── */
+  .wiki-top-banner {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #161616 0%, #0b0b0b 100%);
+    padding: 16px 14px 12px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .banner-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+  }
+  .banner-brand svg {
+    width: 17px;
+    height: 17px;
+    fill: #ffffff;
+  }
+  .banner-sub {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #e4e4e4;
+    letter-spacing: 0.02em;
+  }
+  .banner-sub strong {
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .banner-toggle-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 7px 12px;
+    background: #ffffff;
+    color: #0a0a0a;
+    border: 1px solid #ffffff;
+    border-radius: 4px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .banner-toggle-btn:hover {
+    background: #dcdcdc;
+    border-color: #dcdcdc;
+  }
+  .banner-drawer {
+    display: none;
+    margin-top: 8px;
+    padding: 14px;
+    background: #0c0c0c;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .banner-drawer.is-open {
+    display: block;
+  }
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(110px, 160px));
+    justify-content: center;
+    gap: 8px;
+  }
+  .member-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .member-chip.is-active {
+    background: #1b1b1b;
+    border: 1px solid #555555;
+    color: #ffffff;
+  }
+  .member-chip.is-active:hover {
+    background: #ffffff;
+    color: #0a0a0a;
+    border-color: #ffffff;
+  }
+  .member-chip.is-unknown {
+    background: #121212;
+    border: 1px solid #2b2b2b;
+    color: #777777;
+  }
+  .member-chip.is-unknown del {
+    color: inherit;
+    text-decoration-color: currentColor;
+  }
+  .member-chip.is-unknown:hover {
+    background: #1f0a0a;
+    border-color: #6b1414;
+    color: #d93838;
+  }
+
+  /* ───── 상단 본문 그리드 (좌측: 목차 / 우측: 프로필 인포박스) ───── */
+  .top-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 28px;
+    align-items: start;
+    margin-bottom: 36px;
+  }
+
+  /* 목차 박스 (TOC) */
+  .toc-box {
+    display: inline-block;
+    min-width: 240px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 16px 22px;
+  }
+  .toc-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #ffffff;
+  }
+  .toc-list {
+    list-style: none;
+    font-size: 13.5px;
+  }
+  .toc-list li {
+    margin: 4px 0;
+  }
+  .toc-list li.sub {
+    padding-left: 16px;
+    font-size: 13px;
+  }
+  .toc-list a {
+    color: #cccccc;
+    text-decoration: none;
+  }
+  .toc-list a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+  .toc-num {
+    color: #ffffff;
+    font-weight: 500;
+    margin-right: 6px;
+  }
+
+  /* ───── 우측 프로필 표 (인포박스) ───── */
+  .infobox {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .infobox th.info-header {
+    background: #ffffff;
+    color: #0a0a0a;
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .infobox th.info-header small {
+    display: block;
+    font-weight: 400;
+    font-size: 11.5px;
+    color: #333333;
+    margin-top: 2px;
+  }
+  .infobox .info-img {
+    padding: 0;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    background: #000000;
+    overflow: hidden;
+  }
+  .infobox .info-img img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.04);
+  }
+  .infobox th.key {
+    width: 88px;
+    background: var(--surface-sub);
+    color: #ffffff;
+    font-weight: 500;
+    text-align: center;
+    padding: 8px 6px;
+    border: 1px solid var(--line);
+  }
+  .infobox td.val {
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    color: #e0e0e0;
+  }
+
+  /* 국적 태극기 정렬 */
+  .nation-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .flag-icon {
+    width: 20px;
+    height: 14px;
+    border: 1px solid #3a3a3a;
+    display: inline-block;
+    vertical-align: middle;
+    flex: none;
+  }
+
+  /* 나무위키 스타일 링크 배지 버튼 */
+  .wiki-link-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .wiki-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    background: #141414;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    color: #f0f0f0;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .wiki-btn svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    fill: currentColor;
+  }
+  .wiki-btn:hover {
+    background: #ffffff;
+    color: #0a0a0a;
+    border-color: #ffffff;
+  }
+
+  /* ───── 본문 섹션 & 접이식 문단 제목 ───── */
+  .wiki-section {
+    margin-top: 32px;
+  }
+  .sec-heading,
+  .sub-heading {
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.2s;
+  }
+  .sec-heading:hover,
+  .sub-heading:hover {
+    opacity: 0.82;
+  }
+  .sec-heading {
+    font-size: 20px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+  .sub-heading {
+    font-size: 16.5px;
+    font-weight: 700;
+    border-bottom: 1px solid #1f1f1f;
+    padding-bottom: 6px;
+    margin: 20px 0 12px;
+    color: #f0f0f0;
+  }
+  .toggle-arrow {
+    font-size: 11px;
+    color: var(--mute);
+    display: inline-block;
+    width: 14px;
+    text-align: center;
+    transition: transform 0.2s ease;
+  }
+  .is-collapsed .toggle-arrow {
+    transform: rotate(-90deg);
+  }
+  .is-collapsed + .sec-content {
+    display: none;
+  }
+  .sec-heading.is-collapsed {
+    border-bottom-color: #1c1c1c;
+    color: #9a9a9a;
+  }
+  .sub-heading.is-collapsed {
+    color: #888888;
+  }
+
+  /* 개요로 이동한 채널 소개 인용구 */
+  .quote-box {
+    border-left: 3px solid #ffffff;
+    background: var(--bg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .quote-box p {
+    font-size: 14.5px;
+    color: #e6e6e6;
+    letter-spacing: 0.04em;
+  }
+  .quote-box cite {
+    display: block;
+    margin-top: 6px;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--mute);
+  }
+
+  .wiki-p {
+    margin-bottom: 12px;
+    color: #dcdcdc;
+  }
+  .wiki-list {
+    margin: 8px 0 16px 20px;
+    color: #dcdcdc;
+  }
+  .wiki-list li {
+    margin-bottom: 6px;
+  }
+  .wiki-sublist {
+    margin: 6px 0 6px 20px;
+    list-style-type: circle;
+    color: #cfcfcf;
+  }
+  .wiki-sublist li {
+    margin-bottom: 4px;
+  }
+
+  /* 나무위키 특유의 취소선 & 각주 스타일 */
+  del {
+    color: #666666;
+    text-decoration-color: #666666;
+  }
+  .fn {
+    font-size: 11px;
+    vertical-align: super;
+    color: #d4d4d4;
+    text-decoration: none;
+    margin-left: 1px;
+    padding: 0 2px;
+    border-radius: 2px;
+    transition: color 0.15s, background 0.15s;
+  }
+  .fn:hover {
+    color: #0a0a0a;
+    background: #ffffff;
+  }
+
+  /* ───── 나무위키 스타일 각주 호버 말풍선 팝업 ───── */
+  .fn-tooltip {
+    position: fixed;
+    z-index: 9999;
+    max-width: min(460px, calc(100vw - 24px));
+    background: #1f2023;
+    color: #f2f2f2;
+    border: 1px solid #3c3e44;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .fn-tooltip.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fn-tooltip .fn-badge {
+    font-weight: 700;
+    color: #ffffff;
+    margin-right: 6px;
+  }
+  .fn-tooltip-arrow {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background: #1f2023;
+    border-right: 1px solid #3c3e44;
+    border-bottom: 1px solid #3c3e44;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .fn-tooltip.is-bottom .fn-tooltip-arrow {
+    bottom: auto;
+    top: -6px;
+    border-right: none;
+    border-bottom: none;
+    border-left: 1px solid #3c3e44;
+    border-top: 1px solid #3c3e44;
+  }
+
+  /* ───── 하단 각주 영역 ───── */
+  .footnotes {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--mute);
+  }
+  .footnotes p {
+    margin-bottom: 6px;
+  }
+  .footnotes a {
+    color: #cccccc;
+    text-decoration: none;
+    margin-right: 4px;
+  }
+  .footnotes a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .wiki-container { padding: 24px 18px 40px; }
+    .top-layout { grid-template-columns: 1fr; }
+    .infobox { order: -1; }
+    .toc-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wiki-container">
+  <!-- 문서 헤더 -->
+  <header class="doc-header">
+    <h1 class="doc-title">silencio profile</h1>
+    <div class="doc-meta">최근 수정 시각: 20??-??-??</div>
+  </header>
+
+  <!-- 분류 박스 -->
+  <div class="category-box">
+    <strong>분류</strong>
+    <span>치지직 스트리머</span> ｜ <span>발로란트 스트리머</span>
+  </div>
+
+  <!-- 나무위키 스타일 상단 풀와이드 배너 -->
+  <div class="wiki-top-banner">
+    <div class="banner-brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+      <span>CHZZK</span>
+    </div>
+    <p class="banner-sub">발로란트 <strong>치지직</strong> 스트리머</p>
+    <button type="button" class="banner-toggle-btn" id="banner-toggle" aria-expanded="false">
+      [ 펼치기 · 접기 ]
+    </button>
+    <div class="banner-drawer" id="banner-drawer" aria-hidden="true">
+      <div class="member-grid">
+        <a href="index.html" class="member-chip is-active">silencio</a>
+        <a href="unknown.html" class="member-chip is-unknown" aria-label="알 수 없는 인물"><del>unknown</del></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 2단 구성 (좌측: 목차 / 우측: 프로필 표) -->
+  <div class="top-layout">
+    <div>
+      <nav class="toc-box" aria-label="목차">
+        <div class="toc-title">목차</div>
+        <ul class="toc-list">
+          <li><a href="#sec-1"><span class="toc-num">1.</span>개요</a></li>
+          <li><a href="#sec-2"><span class="toc-num">2.</span>방송 특징</a></li>
+          <li class="sub"><a href="#sec-2-1"><span class="toc-num">2.1.</span>방송 스타일</a></li>
+          <li class="sub"><a href="#sec-2-2"><span class="toc-num">2.2.</span>주력 콘텐츠</a></li>
+          <li><a href="#sec-3"><span class="toc-num">3.</span>장비 및 세팅</a></li>
+          <li><a href="#sec-4"><span class="toc-num">4.</span>여담</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- 나무위키 스타일 프로필 표 -->
+    <table class="infobox">
+      <thead>
+        <tr>
+          <th colspan="2" class="info-header">
+            실렌시오
+            <small>silencio · 시오</small>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="2" class="info-img">
+            <img src="data:image/jpeg;base64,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" alt="실렌시오 프로필 이미지">
+          </td>
+        </tr>
+        <tr>
+          <th class="key">활동명</th>
+          <td class="val">실렌시오 (silencio)</td>
+        </tr>
+        <tr>
+          <th class="key">성별</th>
+          <td class="val">남성</td>
+        </tr>
+        <tr>
+          <th class="key">국적</th>
+          <td class="val">
+            <span class="nation-wrap">
+              <svg class="flag-icon" viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="36" height="24" fill="#ffffff"/>
+                <circle cx="18" cy="12" r="6" fill="#cd2e3a"/>
+                <path d="M12 12a3 3 0 0 1 6 0 3 3 0 0 0 6 0 6 6 0 0 1-12 0z" fill="#0047a0"/>
+                <g stroke="#000000" stroke-width="1.1">
+                  <path d="M6 5l3-2M7 6.5l3-2M8 8l3-2"/>
+                  <path d="M27 3l3 2M26 4.5l1.2.8M28.8 6.3l1.2.8M25 6l3 2"/>
+                  <path d="M6 19l3 2M7 17.5l1.2.8M8.8 18.7l1.2.8M8 16l3 2"/>
+                  <path d="M27 21l1.2-.8M28.8 19.8l1.2-.8M26 19.5l1.2-.8M27.8 18.3l1.2-.8M25 18l1.2-.8M26.8 16.8l1.2-.8"/>
+                </g>
+              </svg>
+              대한민국
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">나이</th>
+          <td class="val">
+            방송용 나이 32세<a href="#fn-1" id="rfn-1" class="fn">[1]</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">출생</th>
+          <td class="val">
+            1995년 09월 07일<br>인천광역시
+          </td>
+        </tr>
+        <tr>
+          <th class="key">MBTI</th>
+          <td class="val">
+            ISTP<a href="#fn-2" id="rfn-2" class="fn">[2]</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">첫방송</th>
+          <td class="val">
+            2025년 02월 01일<a href="#fn-3" id="rfn-3" class="fn">[3]</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">방송 시간</th>
+          <td class="val">
+            랜덤 혹은 비오는 날<a href="#fn-4" id="rfn-4" class="fn">[4]</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">주 콘텐츠</th>
+          <td class="val">발로란트 혹은 FPS 게임</td>
+        </tr>
+        <tr>
+          <th class="key">별명</th>
+          <td class="val">
+            시오, 빵<a href="#fn-5" id="rfn-5" class="fn">[5]</a>, 싱강<a href="#fn-6" id="rfn-6" class="fn">[6]</a>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">팬덤명</th>
+          <td class="val">고요, 정적</td>
+        </tr>
+        <tr>
+          <th class="key">플랫폼</th>
+          <td class="val">
+            <div class="wiki-link-group">
+              <a class="wiki-btn" href="https://chzzk.id/silencioX" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+                치지직
+              </a>
+              <a class="wiki-btn" href="https://www.youtube.com/@silenciownl" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                유튜브
+              </a>
+              <a class="wiki-btn" href="https://www.youtube.com/@silenciownlchzzk" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                유튜브 (강의)
+              </a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th class="key">커뮤니티</th>
+          <td class="val">
+            <div class="wiki-link-group">
+              <a class="wiki-btn" href="https://discord.com/invite/nsky2rrM3p" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.02.06.03.09.02 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>
+                디스코드
+              </a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 본문 1 -->
+  <section id="sec-1" class="wiki-section">
+    <h2 class="sec-heading" role="button" tabindex="0" aria-expanded="true">
+      <span class="toggle-arrow">▼</span><span class="sec-num">1.</span> 개요
+    </h2>
+    <div class="sec-content">
+      <blockquote class="quote-box">
+        <p>"silencio / dreamchaser"</p>
+        <cite>— 채널 소개 문구</cite>
+      </blockquote>
+
+      <p class="wiki-p">
+        대한민국의 <a href="https://chzzk.id/silencioX" target="_blank" rel="noopener" style="color:#fff;">치지직</a> 인터넷 방송인. 소통과 발로란트<a href="#fn-7" id="rfn-7" class="fn">[7]</a>, FPS 게임<a href="#fn-8" id="rfn-8" class="fn">[8]</a>을 진행하는 스트리머이다.
+      </p>
+    </div>
+  </section>
+
+  <!-- 본문 2 -->
+  <section id="sec-2" class="wiki-section">
+    <h2 class="sec-heading" role="button" tabindex="0" aria-expanded="true">
+      <span class="toggle-arrow">▼</span><span class="sec-num">2.</span> 방송 특징
+    </h2>
+    <div class="sec-content">
+      <h3 id="sec-2-1" class="sub-heading" role="button" tabindex="0" aria-expanded="true">
+        <span class="toggle-arrow">▼</span><span class="sec-num">2.1.</span> 방송 스타일
+      </h3>
+      <div class="sec-content">
+        <ul class="wiki-list">
+          <li>다인큐가 아닌 솔로 랭크만 한다.<a href="#fn-9" id="rfn-9" class="fn">[9]</a> 솔랭 비율 98.4%를 자랑한다.<a href="#fn-10" id="rfn-10" class="fn">[10]</a></li>
+          <li>욕 없이 게임에 임하는 게 특징이다.<a href="#fn-11" id="rfn-11" class="fn">[11]</a></li>
+          <li>과도한 리액션보다는 시청자들과 천천히 대화를 주고받는 라디오 같은 분위기를 지향한다. <del>가끔 게임에 집중하면 정말로 정적이 찾아온다.</del><a href="#fn-12" id="rfn-12" class="fn">[12]</a></li>
+        </ul>
+      </div>
+
+      <h3 id="sec-2-2" class="sub-heading" role="button" tabindex="0" aria-expanded="true">
+        <span class="toggle-arrow">▼</span><span class="sec-num">2.2.</span> 주력 콘텐츠
+      </h3>
+      <div class="sec-content">
+        <ul class="wiki-list">
+          <li><strong>발로란트 및 FPS 게임:</strong> 메인 게임 콘텐츠. 높은 티어<a href="#fn-13" id="rfn-13" class="fn">[13]</a>의 플레이와 정돈된 소통이 돋보인다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 본문 3 -->
+  <section id="sec-3" class="wiki-section">
+    <h2 class="sec-heading" role="button" tabindex="0" aria-expanded="true">
+      <span class="toggle-arrow">▼</span><span class="sec-num">3.</span> 장비 및 세팅
+    </h2>
+    <div class="sec-content">
+      <ul class="wiki-list">
+        <li><strong>모니터:</strong> BenQ XL2586X+</li>
+        <li><strong>키보드:</strong> Wooting 60 v2</li>
+        <li><strong>마우스:</strong> G PRO Superstrike X3</li>
+        <li><strong>마우스 피트:</strong> TBTL v2</li>
+        <li><strong>마우스 패드:</strong> ARTISAN Hien Soft</li>
+        <li><strong>헤드셋:</strong> HyperX 클라우드 3</li>
+        <li><strong>해상도:</strong> 1600 × 1080<a href="#fn-14" id="rfn-14" class="fn">[14]</a></li>
+        <li>
+          <strong>감도 세팅</strong>
+          <ul class="wiki-sublist">
+            <li><strong>DPI / 폴링레이트:</strong> 1600 DPI / 2000Hz</li>
+            <li><strong>인게임 감도:</strong> 0.1 (스코프 · ADS 1)</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 본문 4 -->
+  <section id="sec-4" class="wiki-section">
+    <h2 class="sec-heading" role="button" tabindex="0" aria-expanded="true">
+      <span class="toggle-arrow">▼</span><span class="sec-num">4.</span> 여담
+    </h2>
+    <div class="sec-content">
+      <ul class="wiki-list">
+        <li>검정색과 하얀색의 깔끔한 조합을 매우 선호한다. 방송 화면 오버레이부터 프로필 페이지까지 전부 흑백 톤으로 맞춰져 있다.</li>
+        <li>팬덤 이름인 <strong>'고요'</strong>와 <strong>'정적'</strong>은 활동명 실렌시오에서 따왔다.</li>
+        <li>스킨 취향이 특이한 편이다.<a href="#fn-15" id="rfn-15" class="fn">[15]</a></li>
+        <li>비를 굉장히 좋아한다.<a href="#fn-16" id="rfn-16" class="fn">[16]</a></li>
+        <li>장비를 굉장히 자주 바꾼다.<a href="#fn-17" id="rfn-17" class="fn">[17]</a></li>
+        <li>시청자들을 굉장히 잘 기억하는 편이다.<a href="#fn-18" id="rfn-18" class="fn">[18]</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 각주 -->
+  <footer class="footnotes">
+    <p id="fn-1"><a href="#rfn-1">[1]</a> 1000살, 100살, 2살과는 달리 묘하게 현실적이나, 당연히 방송용 콘셉트 나이다.</p>
+    <p id="fn-2"><a href="#rfn-2">[2]</a> 본인 얘기로는 F 같은 T라고 한다.</p>
+    <p id="fn-3"><a href="#rfn-3">[3]</a> 프로필에는 2024년이지만, 실제 첫 방송은 2025년 02월 01일이다.</p>
+    <p id="fn-4"><a href="#rfn-4">[4]</a> 비오는 날에 확률이 높아지는 거지 키는 건 아니라고 한다.</p>
+    <p id="fn-5"><a href="#rfn-5">[5]</a> 시오가 일본어로 소금, 소금 하면 소금빵, 시오빵에서 유래된 별명이다.</p>
+    <p id="fn-6"><a href="#rfn-6">[6]</a> 실제 모습이 송강을 닮았다는 누군가의 말에 생긴 별명이다.</p>
+    <p id="fn-7"><a href="#rfn-7">[7]</a> 티어는 아시아 서버 불멸~레디언트이며, 매 시즌 레디언트를 찍는 모습을 볼 수 있다.</p>
+    <p id="fn-8"><a href="#rfn-8">[8]</a> 아주 가끔 다른 FPS를 할 때가 있다. APEX 레전드, 오버워치 등을 진행한 적이 있다.</p>
+    <p id="fn-9"><a href="#rfn-9">[9]</a> 친구가 없어서 안 하기도 하고, 듀오보다 솔로가 더 게임이 편하다고 한다.</p>
+    <p id="fn-10"><a href="#rfn-10">[10]</a> 2026 발로란트 리캡 기준.</p>
+    <p id="fn-11"><a href="#rfn-11">[11]</a> 본인은 재밌게 욕하는 사람이 아니면 방송에서 욕하는 꼴을 보기 힘들어한다고 한다. 그래서 본인이 안 하는 거라고...</p>
+    <p id="fn-12"><a href="#rfn-12">[12]</a> 클러치 상황일수록 채팅창도 함께 조용해지는 편이다.</p>
+    <p id="fn-13"><a href="#rfn-13">[13]</a> 아시아의 최상위 큐인 만큼 유명한 프로들을 자주 만나는 편이다.</p>
+    <p id="fn-14"><a href="#rfn-14">[14]</a> FPS 초창기부터 1600 × 1080의 커스텀 해상도를 써왔다고 한다. 이유는 없다.</p>
+    <p id="fn-15"><a href="#rfn-15">[15]</a> 시청자들이 유명한 똥믈리에라고 칭하기도 한다.</p>
+    <p id="fn-16"><a href="#rfn-16">[16]</a> 빗소리를 들으며 일상을 보내는 게 작은 행복이라고 한다.</p>
+    <p id="fn-17"><a href="#rfn-17">[17]</a> 과거에는 일주일에 한 번씩 마우스 패드와 마우스를 바꿀 정도로 심하게 자주 바꾼 적이 있다.</p>
+    <p id="fn-18"><a href="#rfn-18">[18]</a> 닉네임을 바꿔도 채팅 치는 느낌이 비슷하다면 바로 알아보는 모습을 보이곤 한다.</p>
+  </footer>
+</div>
+
+<!-- 나무위키 스타일 각주 말풍선 툴팁 -->
+<div id="fn-tooltip" class="fn-tooltip" role="tooltip" aria-hidden="true">
+  <div class="fn-tooltip-body"></div>
+  <div class="fn-tooltip-arrow"></div>
+</div>
+
+<script>
+  // 상단 배너 [ 펼치기 · 접기 ] 토글
+  const bannerToggle = document.getElementById('banner-toggle');
+  const bannerDrawer = document.getElementById('banner-drawer');
+  if (bannerToggle && bannerDrawer) {
+    bannerToggle.addEventListener('click', () => {
+      const isOpen = bannerDrawer.classList.toggle('is-open');
+      bannerToggle.setAttribute('aria-expanded', String(isOpen));
+      bannerDrawer.setAttribute('aria-hidden', String(!isOpen));
+    });
+  }
+
+  // 문단 접기/펼치기
+  document.querySelectorAll('.sec-heading, .sub-heading').forEach((heading) => {
+    const toggleSection = () => {
+      const collapsed = heading.classList.toggle('is-collapsed');
+      heading.setAttribute('aria-expanded', String(!collapsed));
+    };
+
+    heading.addEventListener('click', toggleSection);
+    heading.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleSection();
+      }
+    });
+  });
+
+  // 목차 링크 클릭 시 접혀 있는 부모/대상 문단 자동 펼침
+  document.querySelectorAll('.toc-list a').forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetId = link.getAttribute('href').slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      const heading = targetEl.matches('.sec-heading, .sub-heading')
+        ? targetEl
+        : targetEl.querySelector('.sec-heading, .sub-heading');
+      if (heading) {
+        heading.classList.remove('is-collapsed');
+        heading.setAttribute('aria-expanded', 'true');
+      }
+
+      const parentSection = targetEl.closest('.wiki-section');
+      if (parentSection) {
+        const parentHeading = parentSection.querySelector('.sec-heading');
+        if (parentHeading) {
+          parentHeading.classList.remove('is-collapsed');
+          parentHeading.setAttribute('aria-expanded', 'true');
+        }
+      }
+    });
+  });
+
+  // 나무위키 스타일 각주 호버 미리보기 말풍선
+  const tooltip = document.getElementById('fn-tooltip');
+  const tooltipBody = tooltip.querySelector('.fn-tooltip-body');
+  const tooltipArrow = tooltip.querySelector('.fn-tooltip-arrow');
+
+  const showFootnoteTooltip = (anchor) => {
+    const fnId = anchor.getAttribute('href').slice(1);
+    const fnEl = document.getElementById(fnId);
+    if (!fnEl) return;
+
+    const clone = fnEl.cloneNode(true);
+    const backLink = clone.querySelector('a');
+    if (backLink) backLink.remove();
+
+    tooltipBody.innerHTML = `<span class="fn-badge">${anchor.textContent}</span>${clone.innerHTML.trim()}`;
+    tooltip.classList.remove('is-bottom');
+    tooltip.classList.add('is-visible');
+    tooltip.setAttribute('aria-hidden', 'false');
+
+    const rect = anchor.getBoundingClientRect();
+    const tipRect = tooltip.getBoundingClientRect();
+    const margin = 12;
+
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+    let top = rect.top - tipRect.height - 10;
+    if (top < margin) {
+      top = rect.bottom + 10;
+      tooltip.classList.add('is-bottom');
+    }
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+
+    const arrowLeft = Math.max(14, Math.min(tipRect.width - 14, rect.left + rect.width / 2 - left));
+    tooltipArrow.style.left = `${arrowLeft}px`;
+  };
+
+  const hideFootnoteTooltip = () => {
+    tooltip.classList.remove('is-visible');
+    tooltip.setAttribute('aria-hidden', 'true');
+  };
+
+  document.querySelectorAll('.fn').forEach((fnLink) => {
+    fnLink.addEventListener('mouseenter', () => showFootnoteTooltip(fnLink));
+    fnLink.addEventListener('mouseleave', hideFootnoteTooltip);
+    fnLink.addEventListener('focus', () => showFootnoteTooltip(fnLink));
+    fnLink.addEventListener('blur', hideFootnoteTooltip);
+  });
+
+  window.addEventListener('scroll', hideFootnoteTooltip, { passive: true });
+</script>
+
+</body>
+</html>
