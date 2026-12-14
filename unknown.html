@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unknown - 데이터 소실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #000000;
+    color: #f0f0f0;
+    font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  .void-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #000000;
+  }
+  .void-stage::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+  .void-stage::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(145, 8, 8, 0.16) 0%, rgba(0, 0, 0, 0.96) 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .center-cluster {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 560px;
+    width: 100%;
+  }
+
+  .err-code {
+    font-family: "Share Tech Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.26em;
+    color: #542323;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .blood-headline {
+    font-size: clamp(34px, 6vw, 48px);
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: #bd0d0d;
+    text-shadow:
+      0 0 12px rgba(189, 13, 13, 0.72),
+      0 2px 22px rgba(130, 0, 0, 0.9),
+      0 6px 3px rgba(70, 0, 0, 0.6);
+    animation: bloodFlicker 4.4s infinite ease-in-out;
+    user-select: none;
+  }
+
+  @keyframes bloodFlicker {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    48% { opacity: 0.96; transform: translateX(0); }
+    49% { opacity: 0.7; transform: translateX(-1px); }
+    50% { opacity: 1; transform: translateX(1px); }
+    51% { opacity: 0.88; transform: translateX(0); }
+    92% { opacity: 0.98; }
+    93% { opacity: 0.62; }
+    94% { opacity: 1; }
+  }
+
+  .hatred-strike {
+    margin-top: 14px;
+    font-size: 13.5px;
+    letter-spacing: 0.14em;
+    color: #575757;
+    user-select: none;
+  }
+  .hatred-strike del {
+    color: #5e5e5e;
+    text-decoration-color: #822424;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .cyber-return-wrap {
+    margin-top: 44px;
+    display: flex;
+    justify-content: center;
+  }
+  .cyber-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 24px;
+    font-family: "Share Tech Mono", "Noto Sans KR", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #d8d8d8;
+    background: rgba(14, 14, 14, 0.92);
+    border: 1px solid #383838;
+    text-decoration: none;
+    text-transform: uppercase;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.04);
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .cyber-btn::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 0;
+    width: 2px;
+    background: #b80d0d;
+    transition: background 0.2s ease;
+  }
+  .cyber-btn .status-dot {
+    width: 6px;
+    height: 6px;
+    background: #b80d0d;
+    box-shadow: 0 0 8px #ff1e1e;
+    display: inline-block;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cyber-btn:hover {
+    color: #ffffff;
+    background: #181818;
+    border-color: #ffffff;
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.14), inset 0 0 10px rgba(255, 255, 255, 0.08);
+    transform: translateY(-1px);
+  }
+  .cyber-btn:hover::before {
+    background: #ffffff;
+  }
+  .cyber-btn:hover .status-dot {
+    background: #ffffff;
+    box-shadow: 0 0 8px #ffffff;
+  }
+  .cyber-btn:active {
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<main class="void-stage">
+  <div class="center-cluster">
+    <p class="err-code">ERR_ARCHIVE_CORRUPTED // SECTOR 0x00</p>
+    <h1 class="blood-headline">데이터 소실</h1>
+    <p class="hatred-strike"><del>증오</del></p>
+
+    <div class="cyber-return-wrap">
+      <a href="index.html" class="cyber-btn">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>[ RETURN // 돌아가기 ]</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>
